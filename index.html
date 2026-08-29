@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NattDev iPhone Repair Tool</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:#0b1020;
+    color:#fff;
+}
+header{
+    padding:22px;
+    background:#111936;
+    border-bottom:1px solid #273154;
+}
+.logo{
+    font-size:24px;
+    font-weight:800;
+}
+.sub{
+    color:#9da8c7;
+    font-size:13px;
+    margin-top:5px;
+}
+.container{
+    max-width:1100px;
+    margin:auto;
+    padding:20px;
+}
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:15px;
+}
+.card{
+    background:#121a35;
+    border:1px solid #263154;
+    border-radius:18px;
+    padding:20px;
+    transition:.2s;
+}
+.card:hover{
+    transform:translateY(-2px);
+    border-color:#5065a0;
+}
+.icon{
+    font-size:32px;
+    margin-bottom:10px;
+}
+h2{
+    margin-top:0;
+}
+p{
+    color:#aab3ce;
+    line-height:1.6;
+}
+button{
+    width:100%;
+    padding:13px;
+    border:0;
+    border-radius:12px;
+    background:#3157d5;
+    color:#fff;
+    font-weight:700;
+    cursor:pointer;
+    margin-top:10px;
+}
+button:hover{
+    background:#4269e5;
+}
+input,select{
+    width:100%;
+    padding:13px;
+    margin-top:8px;
+    border-radius:10px;
+    border:1px solid #303b60;
+    background:#0d1429;
+    color:#fff;
+}
+.status{
+    padding:15px;
+    margin-top:15px;
+    background:#0d1429;
+    border-radius:12px;
+    border:1px solid #283457;
+}
+.green{color:#5ee6a8}
+.yellow{color:#ffd166}
+.red{color:#ff7070}
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.75);
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+.modal-box{
+    max-width:600px;
+    width:100%;
+    background:#121a35;
+    border:1px solid #303b60;
+    border-radius:20px;
+    padding:25px;
+}
+.close{
+    background:#272f4d;
+}
+footer{
+    text-align:center;
+    padding:30px;
+    color:#6f7a9d;
+    font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="container">
+        <div class="logo"> NattDev iPhone Repair Tool</div>
+        <div class="sub">Professional Device Diagnostics & Recovery Assistant</div>
+    </div>
+</header>
+
+<div class="container">
+
+<h2>Device Dashboard</h2>
+
+<div class="grid">
+
+<div class="card">
+    <div class="icon">📱</div>
+    <h3>ข้อมูลเครื่อง</h3>
+    <p>บันทึกรุ่นเครื่อง Serial Number และ IMEI สำหรับงานซ่อม</p>
+    <button onclick="openModal('device')">เปิดเครื่องมือ</button>
+</div>
+
+<div class="card">
+    <div class="icon">🔐</div>
+    <h3>Activation Lock</h3>
+    <p>ตรวจสอบสถานะและแนะนำขั้นตอนสำหรับเจ้าของเครื่อง</p>
+    <button onclick="openModal('icloud')">ตรวจสอบ</button>
+</div>
+
+<div class="card">
+    <div class="icon">♻️</div>
+    <h3>Recovery Mode</h3>
+    <p>คู่มือเข้าสู่ Recovery Mode และการ Restore อย่างถูกต้อง</p>
+    <button onclick="openModal('recovery')">เปิดคู่มือ</button>
+</div>
+
+<div class="card">
+    <div class="icon">🛠️</div>
+    <h3>Diagnostics</h3>
+    <p>ตรวจเช็กอาการเบื้องต้นก่อนรับซ่อม</p>
+    <button onclick="openModal('diagnostic')">เริ่มตรวจสอบ</button>
+</div>
+
+<div class="card">
+    <div class="icon">🔑</div>
+    <h3>Account Recovery</h3>
+    <p>แนะนำขั้นตอนกู้คืน Apple Account ของเจ้าของเครื่อง</p>
+    <button onclick="openModal('account')">เปิดคู่มือ</button>
+</div>
+
+<div class="card">
+    <div class="icon">📋</div>
+    <h3>ใบรับซ่อม</h3>
+    <p>สร้างข้อมูลรับเครื่องสำหรับงานซ่อม</p>
+    <button onclick="openModal('repair')">สร้างรายการ</button>
+</div>
+
+</div>
+
+<div class="status">
+    <b>ระบบ:</b>
+    <span class="green">● พร้อมใช้งาน</span>
+</div>
+
+</div>
+
+<footer>
+NattDev iPhone Repair Tool<br>
+สำหรับการซ่อมและกู้คืนอุปกรณ์ที่ได้รับอนุญาตเท่านั้น
+</footer>
+
+
+<div class="modal" id="modal">
+<div class="modal-box" id="modalContent"></div>
+</div>
+
+<script>
+
+const modal=document.getElementById("modal");
+const content=document.getElementById("modalContent");
+
+function openModal(type){
+
+let html="";
+
+if(type==="device"){
+html=`
+<h2>📱 ข้อมูลอุปกรณ์</h2>
+<label>รุ่น iPhone</label>
+<input id="model" placeholder="เช่น iPhone 11">
+
+<label>Serial Number</label>
+<input id="serial" placeholder="กรอก Serial Number">
+
+<label>IMEI</label>
+<input id="imei" placeholder="กรอก IMEI">
+
+<button onclick="saveDevice()">บันทึกข้อมูล</button>
+<button class="close" onclick="closeModal()">ปิด</button>
+`;
+}
+
+if(type==="icloud"){
+html=`
+<h2>🔐 Activation Lock</h2>
+
+<p>
+Activation Lock เป็นระบบความปลอดภัยของ Apple
+ไม่สามารถปลดหรือข้ามด้วยโปรแกรมนี้ได้
+</p>
+
+<div class="status">
+<span class="yellow">⚠ ต้องใช้ Apple Account ของเจ้าของเครื่อง</span>
+</div>
+
+<p>
+หากเป็นเครื่องของคุณเอง ให้ลงชื่อเข้าใช้บัญชีเดิม
+หรือดำเนินการกู้บัญชีผ่านช่องทางทางการของ Apple
+</p>
+
+<button onclick="openApple()">เปิด Apple Account Recovery</button>
+<button class="close" onclick="closeModal()">ปิด</button>
+`;
+}
+
+if(type==="recovery"){
+html=`
+<h2>♻️ Recovery Mode</h2>
+
+<h3>ขั้นตอนทั่วไป</h3>
+
+<p>
+1. เชื่อมต่อ iPhone กับคอมพิวเตอร์<br>
+2. ปิดเครื่อง<br>
+3. ใช้ปุ่มของรุ่นนั้นเพื่อเข้าสู่ Recovery Mode<br>
+4. เปิด Finder หรือ Apple Devices / iTunes<br>
+5. เลือก Update หรือ Restore
+</p>
+
+<div class="status">
+<span class="yellow">
+⚠ Restore อาจลบข้อมูลทั้งหมด
+</span>
+</div>
+
+<button onclick="openAppleSupport()">เปิดคู่มือ Apple</button>
+<button class="close" onclick="closeModal()">ปิด</button>
+`;
+}
+
+if(type==="diagnostic"){
+html=`
+<h2>🛠️ Diagnostics</h2>
+
+<label>อาการเครื่อง</label>
+<select id="problem">
+<option>เปิดไม่ติด</option>
+<option>ติดโลโก้ Apple</option>
+<option>Boot Loop</option>
+<option>หน้าจอไม่ตอบสนอง</option>
+<option>ชาร์จไม่เข้า</option>
+<option>เครื่องร้อนผิดปกติ</option>
+<option>อื่น ๆ</option>
+</select>
+
+<button onclick="diagnose()">วิเคราะห์เบื้องต้น</button>
+
+<div id="result"></div>
+
+<button class="close" onclick="closeModal()">ปิด</button>
+`;
+}
+
+if(type==="account"){
+html=`
+<h2>🔑 Account Recovery</h2>
+
+<p>
+หากลืมรหัสผ่าน Apple Account ให้ใช้ระบบกู้คืนบัญชีของ Apple
+แทนการใช้เครื่องมือ Bypass
+</p>
+
+<button onclick="openAppleRecovery()">เปิดหน้ากู้บัญชี Apple</button>
+
+<button class="close" onclick="closeModal()">ปิด</button>
+`;
+}
+
+if(type==="repair"){
+html=`
+<h2>📋 ใบรับซ่อม</h2>
+
+<input id="customer" placeholder="ชื่อลูกค้า">
+<input id="phone" placeholder="เบอร์โทรศัพท์">
+<input id="repairDevice" placeholder="รุ่นเครื่อง">
+<input id="repairProblem" placeholder="อาการเสีย">
+
+<button onclick="createRepair()">สร้างรายการรับซ่อม</button>
+
+<div id="repairResult"></div>
+
+<button class="close" onclick="closeModal()">ปิด</button>
+`;
+}
+
+content.innerHTML=html;
+modal.style.display="flex";
+}
+
+function closeModal(){
+modal.style.display="none";
+}
+
+function saveDevice(){
+
+let model=document.getElementById("model").value;
+let serial=document.getElementById("serial").value;
+let imei=document.getElementById("imei").value;
+
+localStorage.setItem("device",JSON.stringify({
+model,serial,imei
+}));
+
+alert("บันทึกข้อมูลเครื่องแล้ว");
+}
+
+function diagnose(){
+
+let problem=document.getElementById("problem").value;
+
+let advice="";
+
+if(problem==="เปิดไม่ติด")
+advice="ตรวจสายชาร์จ อะแดปเตอร์ พอร์ตชาร์จ และลอง Recovery Mode";
+
+if(problem==="ติดโลโก้ Apple")
+advice="ลอง Update ผ่าน Recovery Mode ก่อน Restore";
+
+if(problem==="Boot Loop")
+advice="ตรวจระบบ iOS และพิจารณา Update/Restore";
+
+if(problem==="หน้าจอไม่ตอบสนอง")
+advice="ตรวจจอ สายแพ และทดลอง Force Restart";
+
+if(problem==="ชาร์จไม่เข้า")
+advice="ตรวจพอร์ต สายชาร์จ และอุปกรณ์ชาร์จ";
+
+if(problem==="เครื่องร้อนผิดปกติ")
+advice="หยุดใช้งานและตรวจสอบแบตเตอรี่/ฮาร์ดแวร์";
+
+if(problem==="อื่น ๆ")
+advice="บันทึกอาการเพิ่มเติมและตรวจสอบโดยช่าง";
+
+document.getElementById("result").innerHTML=
+`<div class="status">
+<b>ผลตรวจ:</b><br>${advice}
+</div>`;
+}
+
+function createRepair(){
+
+let customer=document.getElementById("customer").value;
+let phone=document.getElementById("phone").value;
+let device=document.getElementById("repairDevice").value;
+let problem=document.getElementById("repairProblem").value;
+
+let id="REP-"+Date.now();
+
+document.getElementById("repairResult").innerHTML=`
+<div class="status">
+<b>เลขที่งาน:</b> ${id}<br>
+<b>ลูกค้า:</b> ${customer}<br>
+<b>โทร:</b> ${phone}<br>
+<b>เครื่อง:</b> ${device}<br>
+<b>อาการ:</b> ${problem}
+</div>`;
+}
+
+function openApple(){
+window.open("https://account.apple.com/","_blank");
+}
+
+function openAppleRecovery(){
+window.open("https://iforgot.apple.com/","_blank");
+}
+
+function openAppleSupport(){
+window.open("https://support.apple.com/","_blank");
+}
+
+</script>
+
+</body>
+</html>
